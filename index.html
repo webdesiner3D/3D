@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MB Developer | 3D Web & AI Digital Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { margin: 0; background-color: #09090b; color: #f4f4f5; font-family: 'Segoe UI', sans-serif; overflow-x: hidden; }
+    #canvas-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+    .glass { background: rgba(24, 24, 27, 0.65); backdrop-filter: blur(12px); border: 1px solid rgba(234, 179, 8, 0.25); }
+    .gold-text { background: linear-gradient(90deg, #facc15, #eab308, #ca8a04); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  </style>
+</head>
+<body>
+
+  <!-- 3D Background Canvas -->
+  <div id="canvas-container"></div>
+
+  <!-- Navbar -->
+  <nav class="glass sticky top-0 z-50 px-6 py-4 flex justify-between items-center">
+    <div class="text-xl font-bold tracking-wider gold-text">MB DEVELOPER</div>
+    <div class="space-x-4 text-sm">
+      <a href="#services" class="hover:text-yellow-400 transition">Services</a>
+      <a href="#order" class="bg-yellow-500 text-black font-semibold px-4 py-2 rounded-lg hover:bg-yellow-400 transition">Book Now</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="min-h-[85vh] flex flex-col justify-center items-center text-center px-6">
+    <span class="px-4 py-1 text-xs uppercase tracking-widest border border-yellow-500/40 rounded-full text-yellow-400 mb-4 glass">Next-Gen Digital Agency</span>
+    <h1 class="text-4xl md:text-6xl font-extrabold max-w-3xl leading-tight mb-4">
+      We Build <span class="gold-text">3D Animated Websites</span> & AI Ads That Sell
+    </h1>
+    <p class="text-zinc-400 max-w-xl mb-8 text-base md:text-lg">
+      Apne business ko modern 3D look dein. Fast websites, AI promotional videos, aur smart booking automation ek hi jagah.
+    </p>
+    <a href="#order" class="bg-yellow-500 text-black font-bold px-8 py-3.5 rounded-xl shadow-lg shadow-yellow-500/20 hover:scale-105 transition">
+      Start Your Project
+    </a>
+  </section>
+
+  <!-- Services Bento Grid -->
+  <section id="services" class="max-w-5xl mx-auto px-6 py-16">
+    <h2 class="text-3xl font-bold text-center mb-10 gold-text">Our Services</h2>
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="glass p-6 rounded-2xl hover:border-yellow-500 transition">
+        <h3 class="text-xl font-bold mb-2 text-yellow-400">3D Web Design</h3>
+        <p class="text-zinc-400 text-sm">Interactive 3D motion graphics aur mobile-friendly fast websites aapke business ke liye.</p>
+      </div>
+      <div class="glass p-6 rounded-2xl hover:border-yellow-500 transition">
+        <h3 class="text-xl font-bold mb-2 text-yellow-400">AI Video Ads</h3>
+        <p class="text-zinc-400 text-sm">Instagram Reels aur YouTube ke liye high-converting 9:16 AI promotional videos.</p>
+      </div>
+      <div class="glass p-6 rounded-2xl hover:border-yellow-500 transition">
+        <h3 class="text-xl font-bold mb-2 text-yellow-400">Smart Automation</h3>
+        <p class="text-zinc-400 text-sm">WhatsApp notifications, booking calendars, aur automated customer follow-ups.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Order / Inquiry Form -->
+  <section id="order" class="max-w-xl mx-auto px-6 py-16">
+    <div class="glass p-8 rounded-2xl shadow-2xl">
+      <h2 class="text-2xl font-bold mb-2 text-center gold-text">Place an Order / Inquiry</h2>
+      <p class="text-zinc-400 text-sm text-center mb-6">Details bharein, humari team jald hi aapse sampark karegi.</p>
+
+      <form id="inquiryForm" class="space-y-4">
+        <div>
+          <label class="block text-sm text-zinc-300 mb-1">Aapka Naam *</label>
+          <input type="text" id="name" required placeholder="Rahul Sharma" class="w-full px-4 py-2.5 rounded-lg bg-zinc-900 border border-zinc-700 focus:border-yellow-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm text-zinc-300 mb-1">WhatsApp / Mobile Number *</label>
+          <input type="tel" id="phone" required placeholder="9876543210" class="w-full px-4 py-2.5 rounded-lg bg-zinc-900 border border-zinc-700 focus:border-yellow-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm text-zinc-300 mb-1">Service Chunein *</label>
+          <select id="service" class="w-full px-4 py-2.5 rounded-lg bg-zinc-900 border border-zinc-700 focus:border-yellow-500 outline-none">
+            <option value="3D Animated Website">3D Animated Website</option>
+            <option value="AI Promotional Video">AI Promotional Video</option>
+            <option value="Business Automation">Business Automation</option>
+            <option value="Logo & Visiting Card">Logo & Visiting Card</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm text-zinc-300 mb-1">Message / Requirement</label>
+          <textarea id="message" rows="3" placeholder="Apne business ke baare me likhein..." class="w-full px-4 py-2.5 rounded-lg bg-zinc-900 border border-zinc-700 focus:border-yellow-500 outline-none"></textarea>
+        </div>
+        <button type="submit" id="submitBtn" class="w-full bg-yellow-500 text-black font-bold py-3 rounded-lg hover:bg-yellow-400 transition">
+          Submit Inquiry
+        </button>
+      </form>
+      <p id="statusMsg" class="text-center text-sm mt-4 hidden"></p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="text-center py-6 text-zinc-500 text-xs border-t border-zinc-800">
+    © 2026 MB Developer. All Rights Reserved. | <a href="admin.html" class="hover:text-yellow-500">Admin</a>
+  </footer>
+
+  <script>
+    const SUPABASE_URL = "https://hnwbbyqwplnhlolyrvhq.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhud2JieXF3cGxuaGxvbHlydmhxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNDgwNTgsImV4cCI6MjExMTcyNDA1OH0.wPDCvkpWI9EXqM_i5a078azFu6Oq2LAW-MhKEc6cRkM";
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // --- 3D MOTION GRAPHICS (THREE.JS) ---
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+    // 3D TorusKnot (Golden Wireframe)
+    const geometry = new THREE.TorusKnotGeometry(10, 2.8, 120, 16);
+    const material = new THREE.MeshBasicMaterial({ color: 0xeab308, wireframe: true, transparent: true, opacity: 0.22 });
+    const torusKnot = new THREE.Mesh(geometry, material);
+    scene.add(torusKnot);
+
+    // Floating Particles
+    const particlesGeometry = new THREE.BufferGeometry();
+    const particlesCount = 600;
+    const posArray = new Float32Array(particlesCount * 3);
+    for (let i = 0; i < particlesCount * 3; i++) {
+      posArray[i] = (Math.random() - 0.5) * 70;
+    }
+    particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+    const particlesMaterial = new THREE.PointsMaterial({ size: 0.15, color: 0xfacc15 });
+    const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+    scene.add(particlesMesh);
+
+    camera.position.z = 28;
+
+    let scrollY = 0;
+    window.addEventListener('scroll', () => { scrollY = window.scrollY; });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      torusKnot.rotation.x += 0.003;
+      torusKnot.rotation.y += 0.004;
+      torusKnot.position.y = -(scrollY * 0.01);
+      particlesMesh.rotation.y -= 0.001;
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // --- FORM SUBMIT TO SUPABASE ---
+    document.getElementById('inquiryForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const statusMsg = document.getElementById('statusMsg');
+      btn.disabled = true;
+      btn.innerText = "Sending...";
+
+      const name = document.getElementById('name').value;
+      const phone = document.getElementById('phone').value;
+      const service = document.getElementById('service').value;
+      const message = document.getElementById('message').value;
+
+      const { error } = await supabaseClient.from('inquiries').insert([{ name, phone, service, message }]);
+
+      statusMsg.classList.remove('hidden');
+      if (error) {
+        statusMsg.className = "text-center text-sm mt-4 text-red-400";
+        statusMsg.innerText = "Error: " + error.message;
+      } else {
+        statusMsg.className = "text-center text-sm mt-4 text-green-400";
+        statusMsg.innerText = "✅ Aapki inquiry mil gayi hai! Hum jald hi call karenge.";
+        document.getElementById('inquiryForm').reset();
+      }
+      btn.disabled = false;
+      btn.innerText = "Submit Inquiry";
+    });
+  </script>
+</body>
+</html>

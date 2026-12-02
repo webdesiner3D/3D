@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | MB Developer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-zinc-950 text-zinc-100 font-sans min-h-screen">
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginSection" class="min-h-screen flex items-center justify-center px-4">
+    <div class="bg-zinc-900 border border-zinc-800 p-8 rounded-2xl w-full max-w-md shadow-2xl">
+      <h1 class="text-2xl font-bold text-yellow-400 text-center mb-2">Admin Login</h1>
+      <p class="text-zinc-400 text-sm text-center mb-6">Apna Supabase Admin Email & Password daalein</p>
+      <form id="loginForm" class="space-y-4">
+        <input type="email" id="email" required placeholder="Admin Email" class="w-full px-4 py-2.5 rounded-lg bg-zinc-950 border border-zinc-700 focus:border-yellow-500 outline-none" />
+        <input type="password" id="password" required placeholder="Password" class="w-full px-4 py-2.5 rounded-lg bg-zinc-950 border border-zinc-700 focus:border-yellow-500 outline-none" />
+        <button type="submit" class="w-full bg-yellow-500 text-black font-bold py-2.5 rounded-lg hover:bg-yellow-400 transition">Login</button>
+      </form>
+      <p id="loginError" class="text-red-400 text-sm text-center mt-4 hidden"></p>
+    </div>
+  </div>
+
+  <!-- DASHBOARD SCREEN -->
+  <div id="dashboardSection" class="hidden">
+    <header class="bg-zinc-900 border-b border-zinc-800 px-6 py-4 flex justify-between items-center">
+      <div>
+        <h1 class="text-xl font-bold text-yellow-400">MB Developer - Admin Panel</h1>
+        <p class="text-xs text-zinc-400">Live Orders & Inquiries</p>
+      </div>
+      <div class="flex gap-3">
+        <a href="index.html" class="text-sm bg-zinc-800 px-3 py-2 rounded-lg hover:bg-zinc-700">View Site</a>
+        <button onclick="logout()" class="text-sm bg-red-600/20 text-red-400 border border-red-600/40 px-3 py-2 rounded-lg hover:bg-red-600/30">Logout</button>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-6">
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+        <div class="bg-zinc-900 border border-zinc-800 p-5 rounded-xl">
+          <p class="text-zinc-400 text-sm">Total Inquiries</p>
+          <p id="totalCount" class="text-3xl font-bold text-white mt-1">0</p>
+        </div>
+        <div class="bg-zinc-900 border border-zinc-800 p-5 rounded-xl">
+          <p class="text-zinc-400 text-sm">Pending Orders</p>
+          <p id="pendingCount" class="text-3xl font-bold text-yellow-400 mt-1">0</p>
+        </div>
+        <div class="bg-zinc-900 border border-zinc-800 p-5 rounded-xl">
+          <p class="text-zinc-400 text-sm">Completed</p>
+          <p id="completedCount" class="text-3xl font-bold text-green-400 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Orders Table -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden">
+        <div class="p-4 border-b border-zinc-800 flex justify-between items-center">
+          <h2 class="font-semibold text-lg">Customer Orders / Inquiries</h2>
+          <button onclick="loadInquiries()" class="text-xs bg-yellow-500 text-black font-semibold px-3 py-1.5 rounded-lg hover:bg-yellow-400">Refresh</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-zinc-950 text-zinc-400 uppercase text-xs">
+              <tr>
+                <th class="p-4">Date</th>
+                <th class="p-4">Customer</th>
+                <th class="p-4">Service</th>
+                <th class="p-4">Message</th>
+                <th class="p-4">Status</th>
+                <th class="p-4">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody" class="divide-y divide-zinc-800">
+              <tr><td colspan="6" class="p-6 text-center text-zinc-500">Loading orders...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://hnwbbyqwplnhlolyrvhq.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhud2JieXF3cGxuaGxvbHlydmhxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNDgwNTgsImV4cCI6MjExMTcyNDA1OH0.wPDCvkpWI9EXqM_i5a078azFu6Oq2LAW-MhKEc6cRkM";
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // Check if already logged in
+    async function checkAuth() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session) {
+        document.getElementById('loginSection').classList.add('hidden');
+        document.getElementById('dashboardSection').classList.remove('hidden');
+        loadInquiries();
+      }
+    }
+    checkAuth();
+
+    // Login Handler
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const errBox = document.getElementById('loginError');
+
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        errBox.classList.remove('hidden');
+        errBox.innerText = "Login Failed: " + error.message;
+      } else {
+        errBox.classList.add('hidden');
+        checkAuth();
+      }
+    });
+
+    // Logout
+    async function logout() {
+      await supabaseClient.auth.signOut();
+      location.reload();
+    }
+
+    // Load Orders from Supabase
+    async function loadInquiries() {
+      const { data, error } = await supabaseClient
+        .from('inquiries')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) { alert("Error loading data: " + error.message); return; }
+
+      document.getElementById('totalCount').innerText = data.length;
+      document.getElementById('pendingCount').innerText = data.filter(i => i.status === 'Pending').length;
+      document.getElementById('completedCount').innerText = data.filter(i => i.status === 'Completed').length;
+
+      const tbody = document.getElementById('ordersTableBody');
+      if (data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-zinc-500">Abhi tak koi order nahi aaya hai.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = data.map(item => {
+        const date = new Date(item.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+        const badgeClass = item.status === 'Completed' ? 'bg-green-500/20 text-green-400' : 'bg-yellow-500/20 text-yellow-400';
+        const waText = encodeURIComponent(`Hello ${item.name}, MB Developer se sampark karne ke liye dhanyavaad! Aapki "${item.service}" inquiry ke baare me baat karni thi.`);
+
+        return `
+          <tr class="hover:bg-zinc-800/50">
+            <td class="p-4 text-zinc-400 text-xs">${date}</td>
+            <td class="p-4">
+              <div class="font-semibold text-white">${item.name}</div>
+              <div class="text-xs text-zinc-400">${item.phone}</div>
+            </td>
+            <td class="p-4 text-yellow-400 font-medium">${item.service}</td>
+            <td class="p-4 text-zinc-300 max-w-xs truncate">${item.message || '-'}</td>
+            <td class="p-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badgeClass}">${item.status}</span></td>
+            <td class="p-4 flex gap-2">
+              <a href="https://wa.me/91${item.phone.replace(/\D/g,'')}?text=${waText}" target="_blank" class="bg-green-600 text-white text-xs px-2.5 py-1.5 rounded hover:bg-green-500">WhatsApp</a>
+              ${item.status !== 'Completed' ? `<button onclick="markDone(${item.id})" class="bg-blue-600 text-white text-xs px-2.5 py-1.5 rounded hover:bg-blue-500">Done</button>` : ''}
+              <button onclick="deleteOrder(${item.id})" class="bg-red-600 text-white text-xs px-2.5 py-1.5 rounded hover:bg-red-500">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function markDone(id) {
+      await supabaseClient.from('inquiries').update({ status: 'Completed' }).eq('id', id);
+      loadInquiries();
+    }
+
+    async function deleteOrder(id) {
+      if (confirm("Kya aap is inquiry ko delete karna chahte hain?")) {
+        await supabaseClient.from('inquiries').delete().eq('id', id);
+        loadInquiries();
+      }
+    }
+  </script>
+</body>
+</html>
